@@ -191,13 +191,13 @@ var FORM_ACCESS_KEY = '25e845ed-73e0-4648-95ea-b3ee57d57a57';
     panel.hidden = false;
     panel.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }
-  function showManual(d, failed) {
+  function showManual(d, failed, why) {
     var text = summary(d);
     ta.value = text;
     mail.href = 'mailto:tridentcarenb@gmail.com?subject=' + encodeURIComponent('Quote request: ' + d.name) + '&body=' + encodeURIComponent(text);
     toast.textContent = '';
     outNote.hidden = !failed;
-    if (failed) outNote.textContent = 'We could not send your request automatically. Please send it by email below, or call 0421 132 301.';
+    if (failed) outNote.textContent = 'We could not send your request automatically. Please send it by email below, or call 0421 132 301.' + (why ? ' (Reason: ' + String(why).slice(0, 140) + ')' : '');
     reveal(out);
   }
   function showSent() { form.reset(); reveal(sentPanel); }
@@ -233,7 +233,7 @@ var FORM_ACCESS_KEY = '25e845ed-73e0-4648-95ea-b3ee57d57a57';
       })
       .then(function (res) {
         done();
-        if (res.ok && res.j && res.j.success) showSent(); else showManual(d, true);
+        if (res.ok && res.j && res.j.success) showSent(); else { try { console.error('Web3Forms:', res.j); } catch (x) {} showManual(d, true, res.j && res.j.message); }
       })
       .catch(function () { done(); showManual(d, true); });
   });
