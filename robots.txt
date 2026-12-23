@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://olliefeen08-crypto.github.io/tridentcare/sitemap.xml

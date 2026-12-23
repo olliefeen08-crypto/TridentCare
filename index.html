@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TridentCare Pressure Washing | Northern Beaches, Sydney</title>
+<link rel="canonical" href="https://olliefeen08-crypto.github.io/tridentcare/">
+<meta property="og:url" content="https://olliefeen08-crypto.github.io/tridentcare/">
 <meta name="description" content="Pressure washing for driveways, concrete, patios, paths and paving on Sydney's Northern Beaches. Fast response, clear quotes, public liability insured. Call 0421 132 301.">
 <meta name="theme-color" content="#06182A">
 <meta property="og:type" content="website">
@@ -77,11 +79,6 @@
           <a class="btn btn-primary" href="#quote">Get a quote</a>
           <a class="btn btn-ghost" href="#gallery">See the difference</a>
         </div>
-        <ul class="trust">
-          <li>Public liability insured</li>
-          <li>Local to the Northern Beaches</li>
-          <li>Clear, straightforward quotes</li>
-        </ul>
       </div>
       <aside class="glass" aria-label="Contact details">
         <span class="label">Talk to us</span>
@@ -101,47 +98,47 @@
     <div class="section-head">
       <span class="kicker">Services</span>
       <h2>Hard surfaces, cleaned properly</h2>
-      <p class="lead">We pressure wash the hard surfaces around your property, with the pressure and method chosen to suit each one. Hover over a surface to see it wash clean.</p>
+      <p class="lead">We pressure wash the hard surfaces around your property, with the pressure and method chosen to suit each one.</p>
     </div>
     <div class="cards">
       <article class="card">
-        <div class="swatch sw-slab" aria-hidden="true"></div>
+        <div class="thumb"><img src="card-driveway.jpg" alt="" width="560" height="350" loading="lazy"></div>
         <h3>Driveways</h3>
         <p>Built-up dirt, stains and grime cleaned from concrete and paved driveways.</p>
         <a class="more" href="#quote" data-surface="Driveway">Quote a driveway</a>
       </article>
       <article class="card">
-        <div class="swatch sw-concrete" aria-hidden="true"></div>
+        <div class="thumb"><img src="card-concrete.jpg" alt="" width="560" height="350" loading="lazy"></div>
         <h3>Concrete</h3>
         <p>Concrete slabs, steps and pads cleaned back to an even, fresh look.</p>
         <a class="more" href="#quote" data-surface="Concrete">Quote concrete</a>
       </article>
       <article class="card">
-        <div class="swatch sw-paver" aria-hidden="true"></div>
+        <div class="thumb"><img src="card-patio.jpg" alt="" width="560" height="350" loading="lazy"></div>
         <h3>Patios and entertaining areas</h3>
         <p>Get the outdoor area ready for guests, photos or an inspection.</p>
         <a class="more" href="#quote" data-surface="Patio or entertaining area">Quote a patio</a>
       </article>
       <article class="card">
-        <div class="swatch sw-path" aria-hidden="true"></div>
+        <div class="thumb"><img src="card-path.jpg" alt="" width="560" height="350" loading="lazy"></div>
         <h3>Paths and walkways</h3>
         <p>Front paths, side access and walkways cleaned from end to end.</p>
         <a class="more" href="#quote" data-surface="Path or walkway">Quote a path</a>
       </article>
       <article class="card">
-        <div class="swatch sw-diamond" aria-hidden="true"></div>
+        <div class="thumb"><img src="card-paved.jpg" alt="" width="560" height="350" loading="lazy"></div>
         <h3>Paved surfaces</h3>
         <p>Pavers and paved courtyards cleaned with pressure suited to the surface.</p>
         <a class="more" href="#quote" data-surface="Paved area">Quote paving</a>
       </article>
       <article class="card">
-        <div class="swatch sw-broom" aria-hidden="true"></div>
+        <div class="thumb"><img src="card-other.jpg" alt="" width="560" height="350" loading="lazy"></div>
         <h3>Other hard surfaces</h3>
         <p>Not sure if we can clean it? Send us the details and we will tell you.</p>
         <a class="more" href="#quote" data-surface="Other hard surface">Ask about a surface</a>
       </article>
       <article class="card">
-        <div class="swatch sw-slab" aria-hidden="true"></div>
+        <div class="thumb"><img src="card-hardstand.jpg" alt="" width="560" height="350" loading="lazy"></div>
         <h3>Hardstand and common property</h3>
         <p>Shared driveways, hardstand and suitable common-property surfaces for strata and property managers.</p>
         <a class="more" href="#quote" data-surface="Common property">Quote common property</a>
@@ -365,6 +362,7 @@
               <textarea id="f-details" placeholder="Property address, size of the area, access, anything we should know."></textarea>
             </div>
           </div>
+          <input type="checkbox" id="f-botcheck" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="form-actions">
             <button class="btn btn-primary" type="submit">Prepare my request</button>
             <span class="hint">This puts your request together so you can send it to us.</span>
@@ -373,6 +371,7 @@
 
         <div class="out" id="quoteOut" hidden>
           <h3>Your request is ready</h3>
+          <p class="out-note" id="outNote" role="alert" hidden></p>
           <p>Send it to us by email, or call <strong>0421 132 301</strong>. Our email is <span class="contact-inline"><strong>tridentcarenb@gmail.com</strong></span>.</p>
           <label for="enquiryText" class="legend">Your request</label>
           <textarea id="enquiryText" readonly></textarea>
@@ -382,6 +381,14 @@
             <button class="btn btn-outline" type="button" id="editBtn">Edit request</button>
           </div>
           <p class="toast" id="toast" role="status"></p>
+        </div>
+
+        <div class="out sent" id="quoteSent" hidden>
+          <h3>Request sent</h3>
+          <p role="status">Thanks. We have your request and will be in touch soon. If it is urgent, call <strong>0421 132 301</strong>.</p>
+          <div class="row">
+            <button class="btn btn-outline" type="button" id="againBtn">Send another request</button>
+          </div>
         </div>
       </div>
     </div>
@@ -414,7 +421,13 @@
         <p><a href="#quote">Get a quote</a></p>
       </div>
     </div>
-    <p class="legal">TridentCare Pressure Washing &middot; ABN 53 387 738 083 &middot; Public liability insured</p>
+    <dl class="facts" aria-label="About TridentCare">
+      <div><dt>Insurance</dt><dd>Public liability insured</dd></div>
+      <div><dt>Area</dt><dd>Local to the Northern Beaches</dd></div>
+      <div><dt>Quotes</dt><dd>Clear, straightforward</dd></div>
+      <div><dt>ABN</dt><dd class="abn">53 387 738 083</dd></div>
+    </dl>
+    <p class="legal">TridentCare Pressure Washing</p>
   </div>
 </footer>
 

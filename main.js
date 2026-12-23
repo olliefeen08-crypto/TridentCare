@@ -1,3 +1,11 @@
+/* ------------------------------------------------------------------
+   Quote form: automatic email.
+   Paste your Web3Forms access key between the quotes (see the README).
+   While it is empty, the form falls back to preparing an email that
+   the visitor sends themselves.
+------------------------------------------------------------------- */
+var FORM_ACCESS_KEY = '';
+
 (function () {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -123,6 +131,16 @@
   var ta = document.getElementById('enquiryText');
   var mail = document.getElementById('mailLink');
   var toast = document.getElementById('toast');
+  var sentPanel = document.getElementById('quoteSent');
+  var outNote = document.getElementById('outNote');
+  var submitBtn = form.querySelector('button[type=submit]');
+  var hint = form.querySelector('.form-actions .hint');
+  var FORM_ENDPOINT = 'https://api.web3forms.com/submit';
+  var autoSend = !!FORM_ACCESS_KEY;
+  if (autoSend) {
+    submitBtn.textContent = 'Send request';
+    hint.textContent = 'We reply by phone or email. Your details are only used to answer your enquiry.';
+  }
   function field(id) { return document.getElementById(id); }
   function tick(value) {
     var boxes = form.querySelectorAll('input[name="surface"]');
@@ -131,8 +149,8 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a');
     if (!a) return;
-    if (out && !out.hidden && (a.getAttribute('data-surface') || a.getAttribute('data-suburb') || a.getAttribute('data-prefill'))) {
-      out.hidden = true; form.hidden = false;
+    if ((!out.hidden || !sentPanel.hidden) && (a.getAttribute('data-surface') || a.getAttribute('data-suburb') || a.getAttribute('data-prefill'))) {
+      out.hidden = true; sentPanel.hidden = true; form.hidden = false;
     }
     var s = a.getAttribute('data-surface');
     if (s) tick(s);
@@ -149,24 +167,79 @@
     }
   });
 
+  function collect() {
+    var v = function (id) { return (field(id).value || '').trim(); };
+    return {
+      name: v('f-name'), phone: v('f-phone'), email: v('f-email'),
+      role: field('f-who').value, suburb: v('f-suburb'),
+      surfaces: Array.prototype.map.call(form.querySelectorAll('input[name="surface"]:checked'), function (b) { return b.value; }),
+      timing: field('f-timing').value, details: v('f-details')
+    };
+  }
+  function summary(d) {
+    var lines = ['Quote request for TridentCare', '', 'Name: ' + d.name, 'Phone: ' + d.phone];
+    if (d.email) lines.push('Email: ' + d.email);
+    lines.push('I am a: ' + d.role);
+    lines.push('Suburb: ' + (d.suburb || 'Not given'));
+    lines.push('Surfaces: ' + (d.surfaces.length ? d.surfaces.join(', ') : 'Not specified'));
+    lines.push('Timing: ' + d.timing);
+    lines.push('', 'Details:', d.details || '(none)');
+    return lines.join('\n');
+  }
+  function reveal(panel) {
+    form.hidden = true; out.hidden = true; sentPanel.hidden = true;
+    panel.hidden = false;
+    panel.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+  function showManual(d, failed) {
+    var text = summary(d);
+    ta.value = text;
+    mail.href = 'mailto:tridentcarenb@gmail.com?subject=' + encodeURIComponent('Quote request: ' + d.name) + '&body=' + encodeURIComponent(text);
+    toast.textContent = '';
+    outNote.hidden = !failed;
+    if (failed) outNote.textContent = 'We could not send your request automatically. Please send it by email below, or call 0421 132 301.';
+    reveal(out);
+  }
+  function showSent() { form.reset(); reveal(sentPanel); }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var v = function (id) { return (field(id).value || '').trim(); };
-    var picked = Array.prototype.map.call(form.querySelectorAll('input[name="surface"]:checked'), function (b) { return b.value; });
-    var lines = ['Quote request for TridentCare', '', 'Name: ' + v('f-name'), 'Phone: ' + v('f-phone')];
-    if (v('f-email')) lines.push('Email: ' + v('f-email'));
-    lines.push('I am a: ' + field('f-who').value);
-    lines.push('Suburb: ' + (v('f-suburb') || 'Not given'));
-    lines.push('Surfaces: ' + (picked.length ? picked.join(', ') : 'Not specified'));
-    lines.push('Timing: ' + field('f-timing').value);
-    lines.push('', 'Details:', v('f-details') || '(none)');
-    var text = lines.join('\n');
-    ta.value = text;
-    mail.href = 'mailto:tridentcarenb@gmail.com?subject=' + encodeURIComponent('Quote request: ' + v('f-name')) + '&body=' + encodeURIComponent(text);
-    toast.textContent = '';
-    form.hidden = true;
-    out.hidden = false;
-    out.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    var d = collect();
+    if (!autoSend) { showManual(d, false); return; }
+    if (field('f-botcheck').checked) { showSent(); return; }
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending...';
+    function done() { submitBtn.disabled = false; submitBtn.textContent = 'Send request'; }
+    var payload = {
+      access_key: FORM_ACCESS_KEY,
+      subject: 'TridentCare quote request from ' + d.name,
+      from_name: 'TridentCare website',
+      name: d.name,
+      phone: d.phone,
+      role: d.role,
+      suburb: d.suburb || 'Not given',
+      surfaces: d.surfaces.length ? d.surfaces.join(', ') : 'Not specified',
+      timing: d.timing,
+      message: d.details || '(none)'
+    };
+    if (d.email) payload.email = d.email;
+    fetch(FORM_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, j: j }; }, function () { return { ok: false, j: {} }; });
+      })
+      .then(function (res) {
+        done();
+        if (res.ok && res.j && res.j.success) showSent(); else showManual(d, true);
+      })
+      .catch(function () { done(); showManual(d, true); });
+  });
+  document.getElementById('againBtn').addEventListener('click', function () {
+    sentPanel.hidden = true; form.hidden = false;
+    field('f-name').focus();
   });
   document.getElementById('editBtn').addEventListener('click', function () {
     out.hidden = true; form.hidden = false;

@@ -10,7 +10,7 @@ index.html           the whole page
 styles.css           all styling (colours and fonts are variables near the top)
 main.js              menu, hero water, before/after slider, quote form
 favicon.svg          browser tab icon
-*.jpg                photos (steps-washing, stone-wall-lawn, footpath-corner and the before/after pairs)
+*.jpg                photos (job photos, the before/after pairs, and the card-*.jpg service card photos)
 .nojekyll            tells GitHub to serve the files as they are (optional)
 ```
 
@@ -32,10 +32,20 @@ All of these files must sit side by side at the top level of the repository.
 - **Before/after slider:** each tab button in `#gallery` carries `data-before`, `data-after` and alt text. Point them at your own photos. Set `data-tags="on"` to show Before and After labels, which suits photos that have none built in. `data-start` is where the divider begins (a percentage).
 - **Colours and fonts:** the variables at the top of `styles.css` (`--navy`, `--aqua`, `--f-display`, `--f-body`).
 
+## Make the quote form email you automatically
+
+The form can send each enquiry straight to your inbox using Web3Forms, a free form service. Until you add a key it falls back to preparing an email for the visitor to send themselves.
+
+1. Go to web3forms.com, enter the email address enquiries should go to, and create an access key. They email the key to you.
+2. Open `main.js` in your repository, click the pencil icon and find the line `var FORM_ACCESS_KEY = '';` near the top. Paste the key between the quotes and commit.
+3. Wait a minute, refresh the site, send yourself a test enquiry, and check your inbox and your spam folder.
+
+The access key is meant to be public. It only lets messages be sent to your inbox. The free plan has monthly limits, so check Web3Forms' current pricing page.
+
 ## Before you go live
 
 - [ ] Replace the sample before/after photos (`patio-before.jpg`, `patio-after.jpg`, `wall-before.jpg`, `wall-after.jpg`, `driveway-split.jpg`) with your own job photos, and update the note under the slider.
-- [ ] The quote form prepares an email for the visitor to send. To receive enquiries automatically, connect a form service such as Formspree or Web3Forms.
+- [ ] Turn on automatic enquiry emails (see "Make the quote form email you automatically" above) and send a test enquiry.
 - [ ] Once the domain is known, add a canonical link, an `og:image` and a sitemap.
 - [ ] Check every claim on the page is still true: public liability insurance, ABN, turnaround aims, and that soft washing is still marked "coming soon".
 - [ ] Make sure you have permission to show everything in the photos, including people.
