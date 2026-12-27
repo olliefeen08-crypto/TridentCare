@@ -257,3 +257,21 @@ var FORM_ACCESS_KEY = '25e845ed-73e0-4648-95ea-b3ee57d57a57';
     } catch (err) { fallback(); }
   });
 })();
+
+/* Agents: clicking a job slides to its photo */
+(function () {
+  var btns = document.querySelectorAll('.jobs .job'), track = document.querySelector('.job-track');
+  if (!btns.length || !track) return;
+  var slides = track.querySelectorAll('.job-slide');
+  function show(i) {
+    track.style.transform = 'translateX(' + (-100 * i) + '%)';
+    for (var k = 0; k < btns.length; k++) {
+      var on = k === i;
+      btns[k].setAttribute('aria-pressed', on ? 'true' : 'false');
+      btns[k].parentNode.classList.toggle('on', on);
+      slides[k].setAttribute('aria-hidden', on ? 'false' : 'true');
+      var im = slides[k].querySelector('img'); if (im) im.loading = 'eager';
+    }
+  }
+  for (var j = 0; j < btns.length; j++) (function (n) { btns[n].addEventListener('click', function () { show(n); }); })(j);
+})();
